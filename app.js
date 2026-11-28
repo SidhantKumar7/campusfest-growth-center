@@ -653,7 +653,7 @@ async function viaGemini(history, onText, log) {
     let r;
     if (Copilot.provider === 'server') r = await fetch('api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ contents }, body)) });
     else r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.geminiModel || 'gemini-flash-latest')}:generateContent?key=${encodeURIComponent(ai.geminiKey)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ contents }, body)) });
-    const j = await r.json(); if (!r.ok || j.error) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+    const raw = await r.text(); let j; try { j = JSON.parse(raw); } catch (e) { throw new Error(r.status === 504 || /timeout|TIMEOUT/i.test(raw) ? 'the model took too long to reply. Please ask again' : 'server error ' + r.status + ': ' + raw.slice(0, 120)); } if (!r.ok || j.error) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
     const cand = j.candidates && j.candidates[0]; const content = cand && cand.content; if (!content) throw new Error('Empty reply from model' + (cand && cand.finishReason ? ' (' + cand.finishReason + ')' : ''));
     contents.push(content);
     const calls = (content.parts || []).filter(p => p.functionCall);
