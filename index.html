@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFest Growth Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE: a working control room for a festival growth team: plain, numeric, decisive.
+   IDEA: a pharmacy label / dispensing slip: boxed rectangles, one dose of truth per box.
+   PICTURE: the live funnel + pace chart on the overview; every other page is the tool itself.
+   COLOUR and TYPE: white, emerald #00a86b, pale pink #ffd6e0, black ink; Schibsted Grotesk 800 + 400.
+   LAYOUT: top bar with the snapshot date, page tabs, main work area, copilot docked on the right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e9f3ee);--mute:light-dark(#5b6661,#9fb3a9);
+--line:light-dark(#0b0f0d,#cfe3d8);--soft:light-dark(#e7ece9,#16302a);--em:#00a86b;--em-ink:light-dark(#00754b,#35d39a);
+--pink:light-dark(#ffd6e0,#4a2430);--pink-ink:light-dark(#8f1d3d,#ffb3c6);--amber:light-dark(#fff1c9,#3b3112);--amber-ink:light-dark(#7a5600,#ffd772);
+--card:light-dark(#ffffff,#0a1f17);--panel:light-dark(#f6f8f7,#081a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,34px)}h2{font-size:22px}h3{font-size:17px}
+p{margin:.4em 0}
+.small{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(2vw,14px);border-bottom:2px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand i{display:inline-block;width:22px;height:22px;background:var(--em);border:2px solid var(--line)}
+.asof{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.asof label{font-size:13px;color:var(--mute)}
+.asof input[type=date]{height:40px;border:2px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
+.asof input[type=range]{width:180px;accent-color:var(--em)}
+.chipbtn{height:34px;padding:0 10px;border:1.5px solid var(--line);background:var(--card);font-size:13px}
+.chipbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:40px;padding:0 14px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--em);border-color:var(--em);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;text-decoration:underline}
+.btn:disabled{opacity:.5;cursor:default}
+.save{font-size:12px;color:var(--mute)}
+nav.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:2px solid var(--line);padding:0 max(2vw,14px);background:var(--bg);position:sticky;top:var(--toph,66px);z-index:19}
+nav.tabs a{flex:none;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav.tabs a[aria-current=page]{border-bottom-color:var(--em)}
+/* layout */
+.shell{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 120px)}
+.shell.nocopilot{grid-template-columns:minmax(0,1fr) 0}
+main{padding:20px max(2vw,14px) 60px}
+aside.copilot{border-left:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;position:sticky;top:calc(var(--toph,66px) + 48px);height:calc(100vh - var(--toph,66px) - 48px)}
+.shell.nocopilot aside.copilot{display:none}
+@media(max-width:1000px){.shell{grid-template-columns:minmax(0,1fr)}aside.copilot{position:fixed;inset:auto 0 0 0;height:78vh;z-index:40;border-left:0;border-top:2px solid var(--line);box-shadow:0 -10px 30px #0004}.shell.nocopilot aside.copilot{display:none}}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.box{border:2px solid var(--line);background:var(--card);padding:14px 16px}
+.box.em{background:var(--em);color:#fff;border-color:var(--line)}
+.box.pink{background:var(--pink)}
+.box h3{margin-bottom:8px}
+.kpi .lbl{font-size:13px;font-weight:600}
+.kpi .big{font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:13px}
+.meter{height:10px;border:1.5px solid currentColor;margin:8px 0 4px;position:relative}
+.meter b{position:absolute;inset:0 auto 0 0;background:currentColor}
+.meter.on-em{color:#fff}
+.headline{font-size:clamp(20px,2.3vw,27px);font-weight:800;line-height:1.2;max-width:62ch;margin:6px 0 16px;text-wrap:balance}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* funnel rows */
+.frow{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:4px 0}
+.frow .bar{height:24px;background:var(--soft);position:relative}
+.frow .bar b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.frow.id .bar b{background:var(--em)}
+.frow .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.frow .lab{font-size:14px}
+.conv{font-size:12px;color:var(--mute);padding-left:160px}
+.divider{border-top:2px dashed var(--mute);margin:8px 0;font-size:12px;color:var(--mute);padding-top:4px}
+@media(max-width:600px){.frow{grid-template-columns:100px minmax(0,1fr) 70px}.conv{padding-left:0}}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.tag{display:inline-block;padding:2px 8px;font-size:12px;font-weight:700;border:1.5px solid var(--line);white-space:nowrap}
+.v-Scale{background:var(--em);color:#fff;border-color:var(--em)}
+.v-Keep{background:var(--card)}
+.v-Watch{background:var(--soft)}
+.v-Fix{background:var(--amber);color:var(--amber-ink);border-color:var(--amber-ink)}
+.v-Cut,.v-Stopped{background:var(--pink);color:var(--pink-ink);border-color:var(--pink-ink)}
+.v-Paused{background:var(--soft);color:var(--mute)}
+.why{font-size:13px;color:var(--mute);min-width:210px;max-width:46ch}
+/* forms */
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-size:13px;font-weight:600}
+.field input,.field select,.field textarea{min-height:42px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px;width:100%}
+.field textarea{min-height:70px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>.field{flex:1 1 150px}
+/* kanban */
+.kan{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto}
+.col{background:var(--panel);border:2px solid var(--line);padding:10px;min-height:200px}
+.col h3{display:flex;justify-content:space-between}
+.card{background:var(--card);border:1.5px solid var(--line);padding:10px;margin-top:10px}
+.card .t{font-weight:700;line-height:1.3}
+.card .m{font-size:12px;color:var(--mute);margin-top:4px}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.card .acts button{min-height:32px;font-size:12px;border:1.5px solid var(--line);background:var(--card);padding:0 8px}
+.overdue{color:var(--pink-ink);font-weight:700}
+.ai-badge{font-size:11px;font-weight:700;background:var(--em);color:#fff;padding:1px 6px}
+/* drawer / modal */
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;z-index:60;padding:5vh 12px;overflow:auto}
+.modal.open{display:flex}
+.modal .sheet{background:var(--bg);border:2px solid var(--line);width:min(920px,100%);padding:18px 20px}
+.modal .sheet header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}
+/* copilot */
+.cp-head{padding:12px 14px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.cp-head>div{flex:1 1 220px}.cp-head .btn{white-space:nowrap;padding:0 6px}
+.cp-head h2{font-size:18px}
+.cp-prov{font-size:12px;color:var(--mute)}
+.cp-log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:100%}
+.msg.user{align-self:flex-end;background:var(--ink);color:var(--bg);padding:8px 12px;max-width:88%}
+.msg.bot{background:var(--card);border:1.5px solid var(--line);padding:10px 12px}
+.msg.bot p{margin:.3em 0}.msg.bot ul{margin:.3em 0;padding-left:1.2em}
+.msg.bot table{font-size:12px}
+.evidence{margin-top:8px;font-size:12px;color:var(--mute)}
+.evidence summary{cursor:pointer}
+.evidence pre{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;background:var(--panel);padding:6px;font-size:11px}
+.action{border:2px solid var(--em);background:var(--card);padding:10px;margin-top:8px}
+.action .t{font-weight:700}
+.action .acts{display:flex;gap:8px;margin-top:8px}
+.action.done{border-color:var(--mute);opacity:.8}
+.cp-sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.cp-sugg button{font-size:12px;border:1.5px solid var(--line);background:var(--card);padding:4px 8px;min-height:32px;text-align:left}
+.cp-form{display:flex;gap:8px;padding:10px 14px;border-top:2px solid var(--line)}
+.cp-form textarea{flex:1;min-height:44px;max-height:140px;border:2px solid var(--line);background:var(--card);padding:8px;font-size:16px;resize:vertical}
+.typing{font-size:13px;color:var(--mute)}
+.fab{position:fixed;right:16px;bottom:16px;z-index:50;display:none}
+@media(max-width:1000px){.fab{display:block}}
+.note{border-left:4px solid var(--em);padding:6px 10px;background:var(--panel);font-size:14px}
+.warn{border-left-color:var(--pink-ink)}
+details.paste summary{cursor:pointer;font-weight:600}
+.pill{font-size:12px;border:1.5px solid var(--line);padding:1px 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;z-index:80;display:none;max-width:90vw}
+@media (prefers-reduced-motion:no-preference){.meter b,.frow .bar b{transition:width .4s ease}}
+@media(max-width:600px){.top{position:static}nav.tabs{top:0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.asof input[type=range]{width:120px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand"><i></i>CampusFest Growth Center</div>
+  <span class="small">Attendee growth · CampusFest 2025 (12–13 Apr)</span>
+  <div class="asof">
+    <label for="asofDate">Data as of</label>
+    <input type="date" id="asofDate" min="2025-01-15" max="2025-04-20">
+    <input type="range" id="asofRange" min="0" max="95" aria-label="Move the snapshot date">
+    <span id="asofPresets"></span>
+    <button class="btn" id="undoBtn" title="Undo last change">Undo</button>
+    <button class="btn pri" id="cpToggle">AI analyst</button>
+    <span class="save" id="saveState">Loading…</span>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Pages">
+  <a href="#overview">Overview</a><a href="#campaigns">Campaigns</a><a href="#diagnose">Diagnose</a><a href="#decide">Decide</a><a href="#tasks">Tasks</a><a href="#next-edition">Next edition plan</a><a href="#data">Data</a>
+</nav>
+<div class="shell" id="shell">
+  <main id="main"><p>Loading the campaign data…</p></main>
+  <aside class="copilot" id="copilot" aria-label="AI growth analyst">
+    <div class="cp-head"><div><h2>AI growth analyst</h2><div class="cp-prov" id="cpProv">Connecting…</div></div>
+      <button class="btn ghost" id="cpClear" style="margin-left:auto">New chat</button><button class="btn ghost" id="cpClose" aria-label="Close analyst">Close</button></div>
+    <div class="cp-log" id="cpLog" aria-live="polite"></div>
+    <div class="cp-sugg" id="cpSugg"></div>
+    <form class="cp-form" id="cpForm"><textarea id="cpInput" placeholder="Ask about campaigns, budget, bottlenecks, tasks…" aria-label="Message the analyst"></textarea><button class="btn pri" id="cpSend">Send</button></form>
+  </aside>
+</div>
+<button class="btn pri fab" id="fab">AI analyst</button>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

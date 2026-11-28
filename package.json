@@ -1,0 +1,8 @@
+{
+  "name": "campusfest-growth-center",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Attendee growth command center with an AI analyst (RISA Labs Growth APM assignment)",
+  "scripts": { "start": "node serve.mjs" },
+  "engines": { "node": ">=18" }
+}
